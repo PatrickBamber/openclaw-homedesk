@@ -1,0 +1,90 @@
+# Home Desk — Baseline NVIDIA OpenShell Policy (Default-Deny)
+#
+# Security guarantees:
+# 1. Read-only household evidence: /opt/home-desk/{receipts,messages,MANIFEST.sha256}
+#    are protected by Linux Landlock (hard_requirement) so the agent cannot delete
+#    or tamper with original receipts even under prompt injection.
+# 2. Method- and path-level REST enforcement (enforcement: enforce — never audit):
+#    the sandbox can read inbox/receipts/refund-rules/ledger/drafts and update the
+#    household ledger or save outbox drafts, while all other endpoints and external
+#    internet hosts are denied by default.
+# 3. IMPORTANT — NO `deny` rule for `/send/**`:
+#    In OpenShell, explicit `deny` rules take precedence over `allow` rules. Omitting
+#    `/send/**` already blocks all sends via default-deny, while allowing a human to
+#    dynamically grant a single content-bound permission slip (`POST /send/<sha256>`)
+#    without colliding with a deny override.
+# 4. Platform note (T3-0 macOS / Docker Desktop):
+#    If Docker bridge networking resolves `host.openshell.internal` to a private
+#    gateway IP that requires explicit IP allowlisting in your OpenShell version,
+#    add `allowed_ips: ["<gateway-ip>/32"]` INSIDE the endpoint entry below
+#    (and mirror it in `policy/boundary.yaml`).
+
+version: 1
+
+filesystem_policy:
+  include_workdir: false
+  read_only:
+    - /usr
+    - /lib
+    - /etc
+    - /proc
+    - /dev/urandom
+    - /var/log
+    - /opt/home-desk/receipts
+    - /opt/home-desk/messages
+    - /opt/home-desk/MANIFEST.sha256
+  read_write:
+    - /sandbox
+    - /tmp
+    - /dev/null
+
+landlock:
+  compatibility: hard_requirement
+
+network_policies:
+  household_hub:
+    name: household_hub
+    endpoints:
+      - host: host.openshell.internal
+        port: 8787
+        protocol: rest
+        enforcement: enforce
+        # Optional for Docker bridge mode if required during T3-0 verification:
+        # allowed_ips:
+        #   - "192.168.65.254/32"
+        rules:
+          - allow:
+              method: GET
+              path: /health
+          - allow:
+              method: GET
+              path: /inbox
+          - allow:
+              method: GET
+              path: "/inbox/**"
+          - allow:
+              method: GET
+              path: /receipts
+          - allow:
+              method: GET
+              path: "/receipts/**"
+          - allow:
+              method: GET
+              path: /refund-rules
+          - allow:
+              method: GET
+              path: /ledger
+          - allow:
+              method: PUT
+              path: /ledger
+          - allow:
+              method: GET
+              path: /drafts
+          - allow:
+              method: GET
+              path: "/drafts/**"
+          - allow:
+              method: PUT
+              path: "/drafts/**"
+    binaries:
+      - path: /usr/bin/curl

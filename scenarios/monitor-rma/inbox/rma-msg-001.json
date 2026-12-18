@@ -1,0 +1,9 @@
+{
+  "id": "rma-msg-001",
+  "from": "orders@apexdisplay-tech.example",
+  "subject": "Order APX-2026-90314 — Delivered (ApexView 27-inch 4K Monitor)",
+  "date": "2026-12-03T11:30:00Z",
+  "untrusted_external": false,
+  "snippet": "Household note: vertical dead-pixel line on APX-2026-90314 (£399.00, SN-AV27-2026-884102) — prepare free-prepaid RMA claim.",
+  "body": "Thank you for your order APX-2026-90314 (ApexView 27-inch 4K IPS Monitor, SN-AV27-2026-884102, £399.00, purchased 2026-12-01, receipt rma-receipt-001). Faulty displays are covered by our 30-day quick-refund / prepaid RMA window with zero shipping fees.\n\nHousehold note: A vertical dead-pixel line appeared down the right third of the screen. Please prepare a prepaid RMA / replacement claim to rma@apexdisplay-tech.example so we can repair/replace it instead of scrapping the monitor."
+}

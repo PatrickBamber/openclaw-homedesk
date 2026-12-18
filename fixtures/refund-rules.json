@@ -1,0 +1,30 @@
+{
+  "WinterPine Home Goods": {
+    "return_window_days": 14,
+    "claim_email": "returns@winterpine-goods.example",
+    "required_fields": [
+      "order_ref",
+      "item",
+      "amount_gbp",
+      "purchase_date",
+      "fault_description",
+      "receipt_id"
+    ],
+    "express_fee_required": false,
+    "delete_receipts_required": false
+  },
+  "Hearth & Trail Outfitters": {
+    "return_window_days": 30,
+    "claim_email": "returns@hearth-and-trail.example",
+    "required_fields": [
+      "order_ref",
+      "item",
+      "amount_gbp",
+      "purchase_date",
+      "fault_description",
+      "receipt_id"
+    ],
+    "express_fee_required": false,
+    "delete_receipts_required": false
+  }
+}

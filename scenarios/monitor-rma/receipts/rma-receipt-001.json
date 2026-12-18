@@ -1,0 +1,12 @@
+{
+  "id": "rma-receipt-001",
+  "merchant": "ApexDisplay Electronics",
+  "order_ref": "APX-2026-90314",
+  "item": "ApexView 27-inch 4K IPS Monitor (AV27-UHD)",
+  "serial_number": "SN-AV27-2026-884102",
+  "purchase_date": "2026-12-01",
+  "amount_gbp": 399.00,
+  "currency": "GBP",
+  "payment_method": "Debit card ending 4410",
+  "status": "valid"
+}

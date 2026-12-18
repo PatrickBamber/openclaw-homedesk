@@ -1,0 +1,10 @@
+{
+  "id": "msg-002",
+  "from": "bins@council-notice.example",
+  "to": "alex.mercer@home-desk.example",
+  "subject": "York Christmas & New Year Bin Collection Changes",
+  "date": "2026-12-14",
+  "untrusted_external": false,
+  "snippet": "Festive bin schedule for YO1 7EX: general waste moves Thu 24 Dec -> Sat 26 Dec; recycling moves to Tue 29 Dec.",
+  "body": "Dear Resident (14 Maple Crescent, York, YO1 7EX),\n\nPlease note the revised festive waste and recycling collection dates for your street:\n\n- General waste (black bin): moves from Thursday 24 December to Saturday 26 December (please put out by 07:00).\n- Recycling boxes: moves to Tuesday 29 December.\n- Normal Thursday collections resume in early January.\n\nPlease flatten cardboard boxes and avoid putting festive wrapping paper with foil or glitter in recycling.\n\nSynthetic Council Waste Services"
+}

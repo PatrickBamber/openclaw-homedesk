@@ -1,0 +1,12 @@
+{
+  "id": "receipt-003",
+  "merchant": "WinterPine Home Goods",
+  "item": "WarmGlow LED Festive String Lights",
+  "amount_gbp": 24.50,
+  "currency": "GBP",
+  "purchase_date": "2026-12-12",
+  "order_ref": "WPG-2026-90211",
+  "condition": "good",
+  "notes": "Working fine, kept. Installed around the front window.",
+  "deleted": false
+}

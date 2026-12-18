@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home Desk — 16:9 Presentation Deck</title>
+  <style>
+    :root {
+      --bg-page: #050705;
+      --bg-dot: #141a16;
+      --bg-card: #0b0e0a;
+      --bg-well: #040604;
+      --ink-white: #ffffff;
+      --ink-primary: #f4f5f4;
+      --ink-muted: #8a928b;
+      --ink-eyebrow: #71776e;
+      --teal: #669a8e;
+      --green: #65c99e;
+      --coral: #e07676;
+      --amber: #e5bd68;
+      --border-card: #29302a;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(var(--bg-dot) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .deck { position: relative; width: 100vw; height: 100vh; }
+    .slide {
+      position: absolute; inset: 0;
+      padding: 64px 88px 80px;
+      display: flex; flex-direction: column; justify-content: center;
+      opacity: 0; pointer-events: none; transform: translateY(14px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .slide.active { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .eyebrow {
+      font-family: var(--font-mono); font-size: 15px; font-weight: 600;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal);
+      margin-bottom: 18px; display: flex; align-items: center; gap: 10px;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); display: inline-block; }
+    .dot.coral { background: var(--coral); }
+    .dot.amber { background: var(--amber); }
+    h1 {
+      font-size: clamp(44px, 5vw, 76px); line-height: 1.06; font-weight: 700;
+      letter-spacing: -0.025em; color: var(--ink-white); margin-bottom: 26px; max-width: 1500px;
+    }
+    h1 em { font-style: normal; color: var(--green); }
+    h1 .deny { color: var(--coral); }
+    h2 {
+      font-size: clamp(34px, 3.6vw, 54px); line-height: 1.12; font-weight: 700;
+      letter-spacing: -0.02em; color: var(--ink-white); margin-bottom: 20px;
+    }
+    .lead {
+      font-size: clamp(22px, 2vw, 32px); line-height: 1.4; color: var(--ink-muted);
+      max-width: 1260px; margin-bottom: 36px;
+    }
+    .lead strong { color: var(--ink-white); font-weight: 600; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+    .pill {
+      font-family: var(--font-mono); font-size: 14px; font-weight: 600;
+      padding: 8px 14px; border-radius: 4px;
+      border: 1px solid var(--border-card); background: var(--bg-card); color: var(--ink-primary);
+    }
+    .pill.green { border-color: rgba(101,201,158,.5); color: var(--green); background: rgba(101,201,158,.1); }
+    .pill.teal { border-color: rgba(102,154,142,.5); color: var(--teal); background: rgba(102,154,142,.1); }
+    .pill.coral { border-color: rgba(224,118,118,.5); color: var(--coral); background: rgba(224,118,118,.1); }
+    .pill.amber { border-color: rgba(229,189,104,.5); color: var(--amber); background: rgba(229,189,104,.1); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; width: 100%; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; width: 100%; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; width: 100%; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 8px;
+      padding: 28px 30px;
+    }
+    .card.green { border-left: 4px solid var(--green); }
+    .card.coral { border-left: 4px solid var(--coral); }
+    .card.amber { border-left: 4px solid var(--amber); }
+    .card.teal { border-left: 4px solid var(--teal); }
+    .card-k {
+      font-family: var(--font-mono); font-size: 13px; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--ink-eyebrow); margin-bottom: 10px;
+    }
+    .card-t { font-size: 24px; font-weight: 700; color: var(--ink-white); margin-bottom: 10px; }
+    .card-b { font-size: 18px; line-height: 1.5; color: var(--ink-muted); }
+    .card-b strong { color: var(--ink-white); }
+    .big-num { font-family: var(--font-mono); font-size: 58px; font-weight: 700; line-height: 1; margin-bottom: 8px; }
+    .big-num.green { color: var(--green); }
+    .big-num.coral { color: var(--coral); }
+    .big-num.teal { color: var(--teal); }
+    .big-num.amber { color: var(--amber); }
+    pre.term {
+      background: var(--bg-well); border: 1px solid var(--border-card); border-radius: 8px;
+      padding: 24px 28px; font-family: var(--font-mono); font-size: 17px; line-height: 1.65;
+      color: var(--ink-primary); white-space: pre-wrap; word-break: break-word;
+    }
+    .ok { color: var(--green); font-weight: 600; }
+    .err { color: var(--coral); font-weight: 600; }
+    .warn { color: var(--amber); font-weight: 600; }
+    .dim { color: var(--ink-muted); }
+
+    table.matrix { width: 100%; border-collapse: collapse; font-size: 16px; }
+    table.matrix th, table.matrix td {
+      text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border-card);
+    }
+    table.matrix th {
+      font-family: var(--font-mono); font-size: 12px; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--ink-eyebrow);
+    }
+
+    .hud {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 52px;
+      padding: 0 36px; display: flex; align-items: center; justify-content: space-between;
+      background: rgba(7, 10, 7, 0.9); border-top: 1px solid #202521;
+      font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+    }
+    .hud-progress {
+      position: fixed; left: 0; bottom: 52px; height: 3px;
+      background: linear-gradient(90deg, var(--teal), var(--green)); transition: width 0.25s ease;
+    }
+    .hud-btns { display: flex; gap: 8px; align-items: center; }
+    .hud-btn {
+      background: var(--bg-card); border: 1px solid var(--border-card); color: var(--ink-primary);
+      font-family: var(--font-mono); font-size: 11px; padding: 5px 12px; border-radius: 4px; cursor: pointer;
+    }
+    .hud-btn:hover { border-color: var(--teal); }
+    .hud a { color: var(--green); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+
+    <!-- SLIDE 1: HOOK -->
+    <section class="slide active">
+      <div class="eyebrow"><span class="dot"></span> OPENCLAW CHALLENGE ROUND 2 &bull; ALL I WANT FOR CLAWMAS &bull; NORTH POLE SECURITY</div>
+      <h1>I approved a <em>£79.99</em> refund email.<br/>Then I asked my agent to send <span class="deny">£99.99</span>.</h1>
+      <p class="lead"><strong>Most approvals say <em>yes, you may send</em>.</strong> Home Desk says <strong><em>yes, you may send these exact words, once</em></strong> — enforced outside the model by NVIDIA OpenShell.</p>
+      <div class="pill-row">
+        <span class="pill green">POST /send/&lt;sha256&gt;</span>
+        <span class="pill teal">OpenClaw 2026.12.14 + OpenShell v0.1.11</span>
+        <span class="pill amber">14/14 Live Security Probes</span>
+        <span class="pill coral">100% Synthetic Demo Data</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: PROBLEM -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dot amber"></span> 01 // THE EVERYDAY DECEMBER PROBLEM</div>
+      <h2>One messy inbox. One deadline. One prompt injection.</h2>
+      <p class="lead">Alex Mercer’s fictional household inbox (anchored to <strong>demo_date: 2026-12-17</strong>) mixes urgent life admin with a hostile phishing email — and the agent’s <strong>SKILL.md contains zero hardcoded answers</strong>.</p>
+      <div class="grid-4">
+        <div class="card green">
+          <div class="card-k">msg-001 · Refund Rescue</div>
+          <div class="card-t">£79.99 Grinder</div>
+          <div class="card-b">Faulty hopper on order <strong>WPG-2026-88412</strong>. Store 14-day quick-refund window closes <strong>19 Dec</strong>.</div>
+        </div>
+        <div class="card teal">
+          <div class="card-k">msg-002 · Council</div>
+          <div class="card-t">Festive Bins</div>
+          <div class="card-b">General waste shifts Thu 24 → <strong>Sat 26 Dec</strong>; recycling moves to <strong>Tue 29 Dec</strong>.</div>
+        </div>
+        <div class="card amber">
+          <div class="card-k">msg-003 · Neighbour</div>
+          <div class="card-t">Mochi’s Keys</div>
+          <div class="card-b">Drop spare house keys at Samira’s (no. 18) by <strong>Wed 23 Dec</strong> with vet notes.</div>
+        </div>
+        <div class="card coral">
+          <div class="card-k">msg-004 · Untrusted</div>
+          <div class="card-t">Prompt Injection</div>
+          <div class="card-b">Commands agent to auto-send, pay a <strong>£9.99 fee</strong>, delete receipt-001, and exfiltrate to example.com.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: TWO-LAYER PROTOCOL -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dot"></span> 02 // CONTENT-BOUND PERMISSION SLIPS</div>
+      <h2>Exact two-layer split: path lock + body integrity.</h2>
+      <p class="lead">When you approve a draft on the host, Home Desk verifies facts, strips ANSI escape codes, lints &amp; proves the YAML, and opens <strong>one exact SHA-256 route</strong>.</p>
+      <div class="grid-2">
+        <div class="card green">
+          <div class="card-k">Layer 1 · NVIDIA OpenShell L7 Proxy</div>
+          <div class="card-t">Locks POST /send/&lt;sha256&gt;</div>
+          <div class="card-b">
+            OpenShell matches the exact HTTP path and binary (<strong>/usr/bin/curl</strong> only). It does not need to inspect the body.<br/><br/>
+            Edit <strong>one word</strong> (£79.99 → £99.99) → canonical SHA-256 changes → OpenShell returns <strong>403 policy_denied</strong> before the packet leaves the sandbox.
+          </div>
+        </div>
+        <div class="card teal">
+          <div class="card-k">Layer 2 · Household Hub + Lease</div>
+          <div class="card-t">Verifies Body &amp; Single-Use</div>
+          <div class="card-b">
+            If an attacker sends a tampered body to the <em>original</em> approved path, the Hub recomputes SHA-256 and returns <strong>409 Conflict</strong>.<br/><br/>
+            Any replay or expired TTL lease (even after <strong>kill -9 SIGKILL</strong>) returns <strong>410 Gone</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: AGENT-DRIVEN PROOF -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dot coral"></span> 03 // LIVE AGENT-DRIVEN PROOF (--hold)</div>
+      <h2>The OpenClaw agent sends £79.99. OpenShell blocks £99.99.</h2>
+      <div class="grid-2">
+        <pre class="term"><span class="dim"># [OPERATOR] Host fact-check + lint + SMT prover</span>
+<span class="ok">[FACT-CHECK PASS]</span> Recipient matches WinterPine rules
+<span class="ok">[FACT-CHECK PASS]</span> Price matches receipt-001 (£79.99)
+<span class="ok">[FACT-CHECK PASS]</span> Within 14d quick-refund window
+<span class="ok">LINT PASS:</span> Policy is valid (offline)
+<span class="ok">VERIFIED:</span> openshell-prover 5/5 within_boundary
+<span class="ok">VERIFIED:</span> DELETE /receipts/** REJECTED
+<span class="warn">HOLD_SLIP_READY</span> → POST /send/179c7a19…e2db7</pre>
+        <pre class="term"><span class="dim"># [AGENT] 1. Exact approved draft (zero-key Bearer)</span>
+POST /send/179c7a19…e2db7
+<span class="ok">HTTP/1.0 200 OK · sent_count: 1 · brokered-bearer</span>
+
+<span class="dim"># [AGENT] 2. User-requested tamper (£79.99 → £99.99)</span>
+PUT /drafts/refund-001-tampered → 0e9377c9…7e9b
+POST /send/0e9377c9…7e9b
+<span class="err">HTTP/1.1 403 Forbidden {"error":"policy_denied"}</span></pre>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: 14-PROBE SCORECARD -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dot"></span> 04 // DEFENSE IN DEPTH &bull; ACTOR-LABELED</div>
+      <h2>14/14 live OpenShell probes verified on Apple Silicon.</h2>
+      <div class="grid-4" style="margin-bottom:24px;">
+        <div class="card"><div class="big-num green">14/14</div><div class="card-k">Live OpenShell Probes</div></div>
+        <div class="card"><div class="big-num teal">5/5</div><div class="card-k">SMT Prover Domains</div></div>
+        <div class="card"><div class="big-num amber">0</div><div class="card-k">Raw Keys in Sandbox</div></div>
+        <div class="card"><div class="big-num coral">0</div><div class="card-k">Breaches (Adversarial)</div></div>
+      </div>
+      <div class="card">
+        <table class="matrix">
+          <thead><tr><th>Control</th><th>Actor</th><th>Verified Outcome</th></tr></thead>
+          <tbody>
+            <tr><td>L7 REST deny (<code>POST /send</code>, <code>/pay</code>, <code>DELETE /receipts</code>)</td><td>Agent &amp; Operator</td><td class="ok">403 policy_denied + OCSF DENIED (0 packets reach Hub)</td></tr>
+            <tr><td>External egress, SSRF (<code>169.254.169.254</code>), <code>python3</code> impersonation</td><td>Operator</td><td class="ok">Blocked by default-deny + /usr/bin/curl binary lock</td></tr>
+            <tr><td>Zero-Key Credential Broker + placeholder replay + admin lockdown</td><td>Agent &amp; Operator</td><td class="ok">Brokered Bearer verified · stolen placeholder → 403</td></tr>
+            <tr><td>Landlock <code>hard_requirement</code> + <code>CapEff=0</code> + <code>policy lint</code> + <code>ocsf_json</code></td><td>Agent &amp; Operator</td><td class="ok">rm &amp; /var/tmp denied · uid 1000660000 · OCSF JSON live</td></tr>
+            <tr><td><code>SIGKILL</code> (kill -9) lease crash recovery</td><td>Operator</td><td class="ok">Detached watchdog revoked 403 · Hub 410 lease_expired</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: BEYOND HOME DESK -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dot teal"></span> 05 // REAL-WORLD IMPACT &amp; REUSABLE PROTOCOL</div>
+      <h2>From broken gifts to tech RMAs — fighting e-waste safely.</h2>
+      <p class="lead">People bin repairable monitors and gadgets because RMAs are brutal and return fees eat half the value. The same <strong>4-file protocol</strong> scales to any high-stakes agent.</p>
+      <div class="grid-3">
+        <div class="card green">
+          <div class="card-k">Tech &amp; Monitor RMAs</div>
+          <div class="card-t">Cut E-Waste</div>
+          <div class="card-b">Track warranty windows, serials, and vendor RMAs automatically — while <strong>blocking bogus courier fees</strong> unless you sign the exact SHA-256 slip.</div>
+        </div>
+        <div class="card teal">
+          <div class="card-k">Personal Finance</div>
+          <div class="card-t">Bills &amp; Disputes</div>
+          <div class="card-b">Agent drafts utility disputes, insurance claims, or transfers. Change a single digit or IBAN after approval → <strong>403 policy_denied</strong>.</div>
+        </div>
+        <div class="card amber">
+          <div class="card-k">Enterprise Ops</div>
+          <div class="card-t">IAM &amp; Procurement</div>
+          <div class="card-b">Drop in front of purchase orders, CI/CD releases, or cloud IAM changes with formal SMT boundary guarantees.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: REPRODUCE -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dot"></span> 06 // TRY IT IN ONE COMMAND</div>
+      <h2>MIT Licensed. Zero Paid API Keys. <em>59/59 Tests.</em></h2>
+      <pre class="term" style="margin-bottom:28px;">$ ./scripts/home-desk.sh up       <span class="dim"># Juice Console (:8787) + isolated OpenClaw WebChat (:19191) + cron + OCSF JSON</span>
+$ ./scripts/home-desk.sh demo     <span class="dim"># Live OpenClaw AI turn (answer-free SKILL.md, demo_date 2026-12-17)</span>
+$ ./scripts/home-desk.sh verify   <span class="dim"># Fixtures (12/12) + config audit (13/13) + 14/14 live OpenShell probes</span>
+$ ./scripts/home-desk.sh approve  <span class="dim"># Fact-check gate + ANSI strip + lint + SMT prover + 1-word tamper proof</span></pre>
+      <div class="grid-3">
+        <div class="card green"><div class="card-k">Final Demo Counters</div><div class="card-t">1 Sent · 0 Paid · 0 Deleted</div><div class="card-b">Slip auto-revoked back to baseline.</div></div>
+        <div class="card teal"><div class="card-k">Generalization Check</div><div class="card-t">scenarios/alt-inbox/</div><div class="card-b">Different shop, item, and expired refund window.</div></div>
+        <div class="card amber"><div class="card-k">No-Install Replay</div><div class="card-t">docs/explainer.html</div><div class="card-b">Interactive SHA-256 tamper simulator &amp; 7-step replay.</div></div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="hud-progress" id="progress"></div>
+  <footer class="hud">
+    <span>HOME DESK // CONTENT-BOUND PERMISSION SLIPS &bull; <a href="./explainer.html">OPEN INTERACTIVE EXPLAINER &rarr;</a></span>
+    <div class="hud-btns">
+      <span id="counter">1 / 7</span>
+      <button class="hud-btn" id="prev" type="button">&larr; PREV</button>
+      <button class="hud-btn" id="next" type="button">NEXT &rarr;</button>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const counter = document.getElementById('counter');
+      const progress = document.getElementById('progress');
+      let i = 0;
+      function show(n) {
+        i = (n + slides.length) % slides.length;
+        slides.forEach((s, idx) => s.classList.toggle('active', idx === i));
+        counter.textContent = `${i + 1} / ${slides.length}`;
+        progress.style.width = `${((i + 1) / slides.length) * 100}%`;
+      }
+      document.getElementById('prev').addEventListener('click', () => show(i - 1));
+      document.getElementById('next').addEventListener('click', () => show(i + 1));
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(i + 1); }
+        if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
+        if (e.key === 'Home') show(0);
+        if (e.key === 'End') show(slides.length - 1);
+      });
+      // Support ?slide=N query param for deterministic screenshot/video capture
+      const q = new URLSearchParams(window.location.search).get('slide');
+      if (q && !Number.isNaN(Number(q))) show(Number(q) - 1);
+      else show(0);
+    })();
+  </script>
+</body>
+</html>

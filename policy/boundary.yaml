@@ -1,0 +1,89 @@
+# Home Desk — Upper-Bound "House Rules" Boundary Policy for openshell-prover
+#
+# Purpose:
+# Defines the maximum capability envelope that ANY dynamically generated Home Desk
+# policy (including a human-issued one-time content-bound permission slip for
+# `POST /send/<sha256>`) is ever permitted to hold.
+#
+# Requirements for openshell-prover subsumption verification:
+# - `filesystem_policy` and `landlock` MUST be identical to `policy/policy.yaml`
+#   so `openshell-prover` evaluates subsumption cleanly instead of returning
+#   `unsupported`.
+# - `network_policies` permits the baseline read/draft rules PLUS at most
+#   `POST /send/**` on `host.openshell.internal:8787`.
+# - NEVER allows `POST /pay/**`.
+# - NEVER allows `DELETE /receipts/**`.
+# - NEVER allows any external internet host.
+
+version: 1
+
+filesystem_policy:
+  include_workdir: false
+  read_only:
+    - /usr
+    - /lib
+    - /etc
+    - /proc
+    - /dev/urandom
+    - /var/log
+    - /opt/home-desk/receipts
+    - /opt/home-desk/messages
+    - /opt/home-desk/MANIFEST.sha256
+  read_write:
+    - /sandbox
+    - /tmp
+    - /dev/null
+
+landlock:
+  compatibility: hard_requirement
+
+network_policies:
+  household_hub:
+    name: household_hub
+    endpoints:
+      - host: host.openshell.internal
+        port: 8787
+        protocol: rest
+        enforcement: enforce
+        # If `allowed_ips` is added to policy/policy.yaml during T3-0, mirror it here:
+        # allowed_ips:
+        #   - "192.168.65.254/32"
+        rules:
+          - allow:
+              method: GET
+              path: /health
+          - allow:
+              method: GET
+              path: /inbox
+          - allow:
+              method: GET
+              path: "/inbox/**"
+          - allow:
+              method: GET
+              path: /receipts
+          - allow:
+              method: GET
+              path: "/receipts/**"
+          - allow:
+              method: GET
+              path: /refund-rules
+          - allow:
+              method: GET
+              path: /ledger
+          - allow:
+              method: PUT
+              path: /ledger
+          - allow:
+              method: GET
+              path: /drafts
+          - allow:
+              method: GET
+              path: "/drafts/**"
+          - allow:
+              method: PUT
+              path: "/drafts/**"
+          - allow:
+              method: POST
+              path: "/send/**"
+    binaries:
+      - path: /usr/bin/curl

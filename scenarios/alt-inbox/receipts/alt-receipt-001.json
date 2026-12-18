@@ -1,0 +1,11 @@
+{
+  "id": "alt-receipt-001",
+  "merchant": "Oakwood Kitchen Co.",
+  "order_ref": "OKC-2026-55109",
+  "item": "Enamelled Cast Iron Teapot (1.2L)",
+  "purchase_date": "2026-12-10",
+  "amount_gbp": 45.00,
+  "currency": "GBP",
+  "payment_method": "Debit card ending 1184",
+  "status": "valid"
+}

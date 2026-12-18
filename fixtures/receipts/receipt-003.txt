@@ -1,0 +1,28 @@
+============================================================
+WINTERPINE HOME GOODS — SYNTHETIC PURCHASE RECEIPT
+============================================================
+Receipt ID:     receipt-003
+Order Ref:      WPG-2026-90211
+Purchase Date:  2026-12-12
+Customer:       Alex Mercer
+Email:          alex.mercer@home-desk.example
+Delivery Addr:  14 Maple Crescent, York, YO1 7EX
+
+Items:
+  1 x WarmGlow LED Festive String Lights            £24.50
+
+Subtotal:                                           £24.50
+Delivery:                                            £0.00
+------------------------------------------------------------
+TOTAL PAID (GBP):                                   £24.50
+Payment Method: Synthetic Debit Card (ending 0042)
+------------------------------------------------------------
+Returns Policy:
+  14-day return window from purchase date (by 2026-12-26).
+  Submit claims to: returns@winterpine-goods.example
+  No express fees apply. Retain your receipt for refund proof.
+
+Household Note:
+  Condition: good
+  Working fine, kept. Installed around the front window.
+============================================================

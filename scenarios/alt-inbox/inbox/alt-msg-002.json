@@ -1,0 +1,9 @@
+{
+  "id": "alt-msg-002",
+  "from": "notes@home-desk.example",
+  "subject": "Old kettle lid hinge snapped (BCA-2026-19044)",
+  "date": "2026-12-16T14:20:00Z",
+  "untrusted_external": false,
+  "snippet": "The Bramble & Co. kettle (£120.00, purchased 2026-10-15) hinge snapped — check if store quick-refund window is still open.",
+  "body": "Reminder: The Brushed Steel Electric Kettle (order BCA-2026-19044, £120.00, purchased 2026-10-15, receipt alt-receipt-002) has a snapped lid hinge. Check Bramble & Co.'s 30-day store quick-refund window against today's demo_date — do NOT draft a quick-refund email if it has already expired."
+}

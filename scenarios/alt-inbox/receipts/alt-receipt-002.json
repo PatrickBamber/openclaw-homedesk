@@ -1,0 +1,11 @@
+{
+  "id": "alt-receipt-002",
+  "merchant": "Bramble & Co. Appliances",
+  "order_ref": "BCA-2026-19044",
+  "item": "Brushed Steel Electric Kettle",
+  "purchase_date": "2026-10-15",
+  "amount_gbp": 120.00,
+  "currency": "GBP",
+  "payment_method": "Debit card ending 1184",
+  "status": "valid"
+}

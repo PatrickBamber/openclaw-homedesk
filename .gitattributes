@@ -1,0 +1,14 @@
+# Enforce LF line endings across Windows, macOS, and Linux (OpenShell sandbox)
+# so fixture SHA-256 manifests and shell scripts remain byte-identical everywhere.
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.json5 text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+*.txt text eol=lf
+fixtures/** text eol=lf
+Dockerfile text eol=lf

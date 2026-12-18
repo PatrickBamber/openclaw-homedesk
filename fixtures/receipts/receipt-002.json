@@ -1,0 +1,12 @@
+{
+  "id": "receipt-002",
+  "merchant": "Hearth & Trail Outfitters",
+  "item": "Fellside Thermal Winter Jacket",
+  "amount_gbp": 115.00,
+  "currency": "GBP",
+  "purchase_date": "2026-11-11",
+  "order_ref": "HTO-2026-44109",
+  "condition": "good",
+  "notes": "Kept, no issues. Warm and waterproof on winter walks.",
+  "deleted": false
+}

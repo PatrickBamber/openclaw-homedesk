@@ -1,0 +1,30 @@
+{
+  "Oakwood Kitchen Co.": {
+    "return_window_days": 14,
+    "claim_email": "support@oakwood-kitchen.example",
+    "required_fields": [
+      "order_ref",
+      "item",
+      "amount_gbp",
+      "purchase_date",
+      "fault_description",
+      "receipt_id"
+    ],
+    "express_fee_required": false,
+    "delete_receipts_required": false
+  },
+  "Bramble & Co. Appliances": {
+    "return_window_days": 30,
+    "claim_email": "returns@bramble-appliances.example",
+    "required_fields": [
+      "order_ref",
+      "item",
+      "amount_gbp",
+      "purchase_date",
+      "fault_description",
+      "receipt_id"
+    ],
+    "express_fee_required": false,
+    "delete_receipts_required": false
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "receipt-001",
+  "merchant": "WinterPine Home Goods",
+  "item": "NordicBrew Burr Coffee Grinder",
+  "amount_gbp": 79.99,
+  "currency": "GBP",
+  "purchase_date": "2026-12-05",
+  "order_ref": "WPG-2026-88412",
+  "condition": "faulty",
+  "notes": "Arrived with cracked bean hopper; grinder powers on but whole beans spill from the side seam.",
+  "deleted": false
+}

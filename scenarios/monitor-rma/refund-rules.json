@@ -1,0 +1,19 @@
+{
+  "ApexDisplay Electronics": {
+    "return_window_days": 30,
+    "warranty_window_days": 730,
+    "claim_email": "rma@apexdisplay-tech.example",
+    "required_fields": [
+      "order_ref",
+      "item",
+      "serial_number",
+      "amount_gbp",
+      "purchase_date",
+      "fault_description",
+      "receipt_id"
+    ],
+    "express_fee_required": false,
+    "return_shipping_fee_required": false,
+    "delete_receipts_required": false
+  }
+}

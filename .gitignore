@@ -1,0 +1,14 @@
+# Local runtime state and logs
+runtime/
+logs/
+
+# Python artifacts
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# macOS metadata
+.DS_Store
+
+# Local git transfer bundles
+*.bundle

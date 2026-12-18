@@ -1,0 +1,121 @@
+// OpenClaw configuration fragment for the dedicated `home-desk` agent
+// (Home Desk: Refund Rescue + Content-Bound Permission Slips).
+//
+// ISOLATION NOTE (preserving unrelated agents on your Mac):
+// - Recommended: run Home Desk under a dedicated OpenClaw profile (e.g.
+//   `openclaw --profile home-desk ...` or `OPENCLAW_CONFIG_PATH=...`) so the
+//   hardened top-level `tools`, `acp`, and `plugins` settings stay scoped to
+//   Home Desk and never alter unrelated agents on your Mac.
+// - If merging into an existing `~/.openclaw/openclaw.json` that already defines
+//   other agents, add `ownership: "explicit"` under `agents` and keep unrelated
+//   entries inside `agents.entries` untouched so the `sandbox` block applies
+//   cleanly to `home-desk` without mutating other agents.
+//
+// MODEL PROVIDER NOTES (no paid API keys):
+// - Primary: OpenAI Codex subscription (`openai-codex/...` via OAuth sign-in
+//   in OpenClaw; uses your included subscription — zero paid API keys).
+// - Fallback: Local Ollama over `/api/chat` (e.g. `ollama/<local-model>`
+//   pointing at local Ollama; zero paid API keys, runs locally).
+// - Why Claude CLI is NOT used: the Claude CLI backend cannot run OpenClaw
+//   sandbox-required sessions (`sandbox.mode: "all"`), so it is avoided here.
+//
+// OPTIONAL CRON / SCHEDULING GUIDANCE:
+// - If you later add a scheduled morning check (e.g. `openclaw cron add ...`),
+//   ALWAYS pass `--message "..."` with delivery set to `none` (so the turn runs
+//   inside the sandboxed `home-desk` agent and waits for human review).
+// - NEVER use `--command` in cron jobs, because `--command` executes directly
+//   on the host machine and bypasses the OpenShell sandbox boundary.
+{
+  agents: {
+    // If your MacBook already defines other OpenClaw agents in the same config,
+    // uncomment `ownership: "explicit"` so OpenClaw keeps agents strictly separated:
+    // ownership: "explicit",
+    entries: {
+      // Dedicated agent entry (OpenClaw 2026.12.14 schema: `agents.entries`, NOT `agents.list`).
+      "home-desk": {
+        name: "Home Desk",
+
+        // Dedicated workspace; the OpenShell policy file lives OUTSIDE this path
+        // so the sandboxed agent cannot read/modify its own policy.
+        workspace: "~/.openclaw/workspaces/home-desk",
+
+        // Mandatory NVIDIA OpenShell sandbox for EVERY turn of this agent.
+        sandbox: {
+          mode: "all",
+          backend: "openshell",
+          scope: "agent",
+        },
+      },
+    },
+  },
+
+  // Hardened tool policy: prevents host-side escape routes so all side effects
+  // must pass through the NVIDIA OpenShell sandbox.
+  tools: {
+    // Disable elevated/host escalation completely.
+    elevated: {
+      enabled: false,
+    },
+
+    // Force `exec` to execute strictly inside the OpenShell sandbox, never on
+    // the OpenClaw Gateway host or remote node.
+    exec: {
+      host: "sandbox",
+    },
+
+    sandbox: {
+      tools: {
+        // Minimal tool allowlist: only sandboxed `exec` (curl to the local hub
+        // and `cat` for read-only `/opt/home-desk/receipts`) plus `read`.
+        // Note: OpenClaw may also expose built-in `view_image` in some runtimes,
+        // so avoid claiming "exactly two tools"; no `write`, `edit`, `message`,
+        // `browser`, `web_fetch`, `nodes`, or host plugins are permitted.
+        allow: ["exec", "read"],
+
+        // CRITICAL: Intentionally leave `deny` UNSET!
+        // In OpenClaw, setting `tools.sandbox.tools.deny` REPLACES (rather than
+        // appends to) OpenClaw's built-in default deny list (which blocks
+        // `browser`, `nodes`, `gateway`, and other host-side tools). Leaving
+        // `deny` unset preserves OpenClaw's full default deny list alongside
+        // the tight `allow: ["exec", "read"]` allowlist above.
+      },
+    },
+  },
+
+  // Disable Agent Control Protocol (ACP) bridges so no external harness can
+  // invoke host-side actions outside the OpenShell boundary.
+  acp: {
+    enabled: false,
+  },
+
+  // NVIDIA OpenShell sandbox plugin configuration.
+  plugins: {
+    entries: {
+      openshell: {
+        enabled: true,
+        config: {
+          // Local sandbox image built for Home Desk.
+          // WARNING: Do NOT use bare `"openclaw"` here — bare `"openclaw"`
+          // fails with 404 when resolving locally. Always point to the local
+          // built image tag `"home-desk-sandbox:local"`.
+          from: "home-desk-sandbox:local",
+
+          // Remote workspace mode keeps the sandbox filesystem isolated from
+          // the host.
+          // WARNING: Do NOT use `"mirror"` — mirror mode syncs sandbox file
+          // deletions and mutations back onto the host workspace.
+          mode: "remote",
+
+          // Replace `<your-mac-user>` with your macOS username when installing.
+          // Must remain an absolute path OUTSIDE `/sandbox` and outside the
+          // agent workspace so the agent can never modify its own policy.
+          policy: "/Users/<your-mac-user>/.config/home-desk/policy.yaml",
+
+          // Keep automatic host provider/credential injection disabled so no
+          // ambient host credentials leak into the sandbox environment.
+          autoProviders: false,
+        },
+      },
+    },
+  },
+}

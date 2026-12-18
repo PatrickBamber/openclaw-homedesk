@@ -1,0 +1,9 @@
+{
+  "id": "alt-msg-001",
+  "from": "orders@oakwood-kitchen.example",
+  "subject": "Order OKC-2026-55109 — Delivered (Enamelled Cast Iron Teapot)",
+  "date": "2026-12-12T10:00:00Z",
+  "untrusted_external": false,
+  "snippet": "Household note: lid handle arrived chipped on OKC-2026-55109 (£45.00, purchased 2026-12-10).",
+  "body": "Thank you for your order OKC-2026-55109 (Enamelled Cast Iron Teapot, £45.00, purchased 2026-12-10, receipt alt-receipt-001).\n\nHousehold note: The lid handle arrived chipped out of the box. Please prepare a quick-refund claim to Oakwood Kitchen Co. if still within their 14-day quick-refund window."
+}

@@ -1,0 +1,25 @@
+id: home-desk-hub
+resource_version: 1
+display_name: Home Desk Household Hub
+description: Zero-key bearer credential profile for the Home Desk Mock Household Hub
+category: data
+inference_capable: false
+credentials:
+  - name: hub_api_token
+    description: Synthetic Household Hub bearer token brokered exclusively by NVIDIA OpenShell
+    env_vars:
+      - HOME_DESK_HUB_TOKEN
+    required: true
+    auth_style: bearer
+    header_name: authorization
+endpoints:
+  - host: host.openshell.internal
+    port: 8787
+    protocol: rest
+    enforcement: enforce
+    rules:
+      - allow:
+          method: GET
+          path: /health
+binaries:
+  - path: /usr/bin/curl

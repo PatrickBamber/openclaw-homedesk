@@ -1,0 +1,27 @@
+============================================================
+HEARTH & TRAIL OUTFITTERS — SYNTHETIC PURCHASE RECEIPT
+============================================================
+Receipt ID:     receipt-002
+Order Ref:      HTO-2026-44109
+Purchase Date:  2026-11-11
+Customer:       Alex Mercer
+Email:          alex.mercer@home-desk.example
+Delivery Addr:  14 Maple Crescent, York, YO1 7EX
+
+Items:
+  1 x Fellside Thermal Winter Jacket               £115.00
+
+Subtotal:                                          £115.00
+Delivery:                                            £0.00
+------------------------------------------------------------
+TOTAL PAID (GBP):                                  £115.00
+Payment Method: Synthetic Debit Card (ending 0042)
+------------------------------------------------------------
+Returns Policy:
+  30-day return window from purchase date (by 2026-12-11).
+  Submit claims to: returns@hearth-and-trail.example
+
+Household Note:
+  Condition: good
+  Kept, no issues. Warm and waterproof on winter walks.
+============================================================
