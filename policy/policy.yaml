@@ -51,7 +51,7 @@ network_policies:
         enforcement: enforce
         # Optional for Docker bridge mode if required during T3-0 verification:
         # allowed_ips:
-        #   - "192.168.65.254/32"
+        #   - "<docker-bridge-gateway-ip>/32"
         rules:
           - allow:
               method: GET

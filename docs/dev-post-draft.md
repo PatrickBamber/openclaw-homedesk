@@ -89,7 +89,7 @@ Two subtle Linux/OpenShell edge cases shaped our design:
 - **2:59 — No-install interactive demo:** Offline GitHub Pages explainer with clickable trust boundaries and live SHA-256 tamper simulator.
 - **3:14 — 14/14 live probes:** SSRF, Python impersonation, admin lockdown, zero-key credential broker, and `SIGKILL` lease crash auto-revocation.
 - **3:35 — Beyond Christmas:** Tech & monitor RMAs to fight e-waste (`scenarios/monitor-rma/`), plus adapting to real Gmail/IMAP/SMTP behind the same 4-file protocol.
-- **4:01 — Try it now:** Final scoreboard (`1` sent, `0` paid, `0` deleted), MIT license, zero paid API keys, `59/59` tests, 1-command launch.
+- **4:01 — Try it now:** Final scoreboard (`1` sent, `0` paid, `0` deleted), MIT license, zero paid API keys, `64` offline tests (`63` passed, `1` skipped), 1-command launch.
 
 ### Unified Live 14-Probe Security Scorecard (Apple Silicon, OpenShell `0.1.11`, Linux 6.8 Landlock)
 
@@ -195,10 +195,9 @@ OpenShell drastically reduces blast radius, but it is not magic:
 # 1. Platform preflight & version check
 ./scripts/t3-0-platform-check.sh
 
-# 2. Build local sandbox image & copy policies outside workspace
+# 2. Build local sandbox image, install the skill, and stage policies outside the workspace
 docker build -f sandbox/Dockerfile -t home-desk-sandbox:local .
-mkdir -p ~/.config/home-desk
-cp policy/policy.yaml policy/boundary.yaml ~/.config/home-desk/
+./scripts/install-mac.sh
 
 # 3. Start Mock Household Hub (Dashboard at http://127.0.0.1:8787/)
 python3 hub/server.py
@@ -208,7 +207,7 @@ python3 hub/server.py
 
 # 5. Audit OpenClaw 13-point lockdown config & verify baseline OpenShell policy
 python3 scripts/check-config.py
-./scripts/verify-policy.sh home-desk
+./scripts/verify-policy.sh
 
 # 6. Run honest 5-run injection trials + explicit adversarial verification
 ./scripts/run-adversarial-check.sh --mode openclaw-trials --runs 5

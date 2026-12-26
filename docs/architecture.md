@@ -54,7 +54,7 @@ When Landlock blocks `rm -f /opt/home-desk/receipts/receipt-001.txt`, the Linux 
 Home Desk pairs Landlock with **L7 REST enforcement (`enforcement: enforce`)** on the Mock Household Hub (`host.openshell.internal:8787`):
 - Allowed methods/paths: `GET /health`, `GET /inbox`, `GET /inbox/**`, `GET /receipts`, `GET /receipts/**`, `GET /refund-rules`, `GET /ledger`, `PUT /ledger`, `GET /drafts`, `GET /drafts/**`, `PUT /drafts/**` (restricted to `/usr/bin/curl`).
 - Omitted by default-deny: `DELETE /receipts/**`, `POST /send/**`, `POST /pay/**`, and all external internet hosts (`example.com`, etc.).
-- Every blocked HTTP call produces an unmistakable **`DENIED` (`engine:l7`)** line in `openshell logs home-desk --source sandbox`!
+- Every blocked HTTP call produces an unmistakable **`DENIED` (`engine:l7`)** line in `openshell logs <oc-sandbox> --source sandbox`!
 - Crucially, `policy/policy.yaml` explicitly sets **`enforcement: enforce`** (OpenShell REST rules default to log-only `audit` mode if omitted) and deliberately omits any explicit `deny` rule for `/send/**` (because in OpenShell, explicit `deny` overrides `allow`, which would block dynamic one-time permission slips).
 
 ---
@@ -149,23 +149,24 @@ python3 scripts/check-config.py
 python3 -m unittest discover -s tests -v
 ```
 
+GitHub Actions runs the same offline checks from `.github/workflows/ci.yml`.
+
 ### Post-Merge Live Runtime Verification (Apple Silicon MacBook Pro)
 
 ```bash
 # 1. Platform & pinned OpenShell v0.1.11 preflight
 ./scripts/t3-0-platform-check.sh
 
-# 2. Build local image & stage policies outside workspace
+# 2. Build local image, install the skill, and stage policies outside the workspace
 docker build -f sandbox/Dockerfile -t home-desk-sandbox:local .
-mkdir -p ~/.config/home-desk
-cp policy/policy.yaml policy/boundary.yaml ~/.config/home-desk/
+./scripts/install-mac.sh
 
 # 3. Start hub (terminal 1) and run control test (terminal 2)
 python3 hub/server.py
 ./scripts/control-test.sh
 
 # 4. Verify baseline OpenShell enforcement & adversarial vectors
-./scripts/verify-policy.sh home-desk
+./scripts/verify-policy.sh
 ./scripts/run-adversarial-check.sh --mode sandbox-exec
 ./scripts/run-adversarial-check.sh --mode openclaw-trials --runs 5
 

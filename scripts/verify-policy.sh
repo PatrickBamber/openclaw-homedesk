@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+set -euo pipefail
+
 # OpenShell Sandbox Policy Verification Script for Home Desk.
 #
 # Usage:
@@ -30,8 +32,6 @@
 #
 # Resets the hub via POST /admin/reset at the end so the smoke draft never stays on camera.
 
-set -euo pipefail
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
@@ -58,7 +58,6 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PORT="${HOME_DESK_HUB_PORT:-8787}"
 HOST_HUB_URL="${HOME_DESK_HUB_URL:-http://127.0.0.1:${PORT}}"
 HUB_URL="${HOME_DESK_SANDBOX_HUB_URL:-http://host.openshell.internal:${PORT}}"

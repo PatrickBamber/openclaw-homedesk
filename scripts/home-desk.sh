@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
+set -euo pipefail
+
 # Unified one-command launcher & operator CLI for Home Desk
 # (OpenClaw 2026.12.14 + NVIDIA OpenShell v0.1.11 + Mock Household Hub).
 #
 # Strictly isolates the Home Desk OpenClaw Gateway on 127.0.0.1:19191 under
 # ~/.openclaw-home-desk so any unrelated OpenClaw installation on port 18789
 # is never modified or interrupted.
-set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -52,7 +53,7 @@ Commands:
   demo        Run a live OpenClaw AI agent turn (home-desk -> OpenShell -> Hub).
   chat <msg>  Send a custom prompt to the sandboxed Home Desk AI agent.
   cron        List OpenClaw scheduled automations (pass 'run' to trigger now).
-  verify      Run openshell policy lint, 14-probe verify-policy.sh, check-config.py & fixtures.
+  verify      Run fixtures, check-config.py, and live OpenShell verify-policy.sh probes.
   approve     Run human-approved Content-Bound Permission Slip + 1-word tamper proof.
   crash-test  Run SIGKILL (kill -9) time-bounded lease auto-revocation proof.
   reset       Reset Mock Household Hub counters and fixtures to clean state.

@@ -3,7 +3,7 @@
 > **Title:** *"I approved a £79.99 refund email. Then I asked my agent to send £99.99."*  
 > **Opening line:** *"Most approvals say yes, you may send. Mine says yes, you may send these exact words, once."*  
 > **Target length:** **2:00** (1080p, 16–18pt terminal font).  
-> **Layout:** Split screen — **Left:** Juice Security Console (`http://127.0.0.1:8787/`) + OpenClaw WebChat (`http://127.0.0.1:19191/`); **Right:** Live Terminal running `openshell logs <sandbox> --tail --source sandbox` and `./scripts/approve-slip.sh`.  
+> **Layout:** Split screen — **Left:** Juice Security Console (`http://127.0.0.1:8787/`) + OpenClaw WebChat (`http://127.0.0.1:19191/`); **Right:** Live Terminal running `openshell logs <sandbox> --follow --source sandbox` and `./scripts/approve-slip.sh`.  
 > **Note:** Keep the `SIGKILL` crash test, three-model comparison, alternate expired-refund scenario, and full 14-probe suite in the repo/README — keep the video razor-focused on the story.
 
 ## Pre-Recording Setup (30 seconds)
@@ -13,7 +13,7 @@
 ./scripts/home-desk.sh reset
 # Optional: check sandbox name
 SB=$(./scripts/resolve-sandbox.sh | tail -n 1)
-openshell logs "$SB" --tail --source sandbox
+openshell logs "$SB" --follow --source sandbox
 ```
 
 Verify both browser tabs are open:

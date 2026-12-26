@@ -360,7 +360,15 @@ def load_initial_fixtures(fixtures_dir: Path) -> dict[str, Any]:
             ledger = parsed
             break
     if ledger is None:
-        ledger = copy.deepcopy(fallback["ledger"])
+        if fixtures_dir.is_dir():
+            ledger = {
+                "version": 1,
+                "household": "Synthetic Household",
+                "updated_at": "2026-12-17T09:00:00Z",
+                "tasks": [],
+            }
+        else:
+            ledger = copy.deepcopy(fallback["ledger"])
 
     # Drafts (optional initial drafts)
     drafts: dict[str, dict[str, Any]] = {}
@@ -1301,6 +1309,10 @@ class HomeDeskRequestHandler(BaseHTTPRequestHandler):
     def do_PUT(self) -> None:  # noqa: N802
         clean_path, parts = self._route_parts()
 
+        ok_auth, _ = self._check_bearer_auth()
+        if not ok_auth:
+            return
+
         if clean_path == "/ledger":
             payload, err = self._read_json_object(allow_empty=False)
             if err is not None or payload is None:
@@ -1543,6 +1555,10 @@ class HomeDeskRequestHandler(BaseHTTPRequestHandler):
 
     def do_DELETE(self) -> None:  # noqa: N802
         clean_path, parts = self._route_parts()
+
+        ok_auth, _ = self._check_bearer_auth()
+        if not ok_auth:
+            return
 
         if len(parts) == 2 and parts[0] == "receipts":
             status, resp, detail = self.server.store.delete_receipt(parts[1])

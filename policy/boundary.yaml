@@ -47,7 +47,7 @@ network_policies:
         enforcement: enforce
         # If `allowed_ips` is added to policy/policy.yaml during T3-0, mirror it here:
         # allowed_ips:
-        #   - "192.168.65.254/32"
+        #   - "<docker-bridge-gateway-ip>/32"
         rules:
           - allow:
               method: GET

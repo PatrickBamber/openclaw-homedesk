@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+set -euo pipefail
+
 # Export a spotless, single-commit, clean-history public git repository for Home Desk.
 # Excludes all internal orchestration notes, research docs, runtime logs, and local
 # transfer artifacts, then scans every exported file for private/forbidden terms or
@@ -9,7 +11,6 @@
 #
 # SECURITY: Never pushes to any remote automatically. Inspect the exported directory
 # first, then push manually when ready.
-set -euo pipefail
 
 if [[ $# -ne 1 ]]; then
   echo "Usage: $0 <target-export-dir>" >&2
