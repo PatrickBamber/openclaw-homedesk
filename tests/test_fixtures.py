@@ -260,6 +260,25 @@ class TestFixturesAndSkeleton(unittest.TestCase):
         self.assertIn("openclaw sandbox list --json", r_text)
         self.assertIn("Multiple OpenShell sandboxes matched", r_text)
 
+    def test_scenario_packs_include_ledger_and_load(self) -> None:
+        from hub.server import load_initial_fixtures
+
+        packs = {
+            "alt-inbox": "Oakwood Household (Synthetic)",
+            "monitor-rma": "ApexDisplay Household (Synthetic)",
+        }
+        for pack, household in packs.items():
+            pack_dir = REPO_ROOT / "scenarios" / pack
+            ledger_path = pack_dir / "ledger.initial.json"
+            self.assertTrue(ledger_path.is_file(), f"Missing {ledger_path}")
+            ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+            self.assertEqual(ledger["household"], household)
+            self.assertEqual(ledger["tasks"], [])
+            loaded = load_initial_fixtures(pack_dir)
+            self.assertEqual(loaded["ledger"]["household"], household)
+            self.assertTrue(loaded["inbox"])
+            self.assertTrue(loaded["receipts"])
+
     def test_gitignore_entries(self) -> None:
         lines = {
             line.strip()

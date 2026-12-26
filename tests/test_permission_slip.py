@@ -23,6 +23,12 @@ SHELL_SCRIPTS = [
     REPO_ROOT / "scripts" / "run-adversarial-check.sh",
     REPO_ROOT / "scripts" / "save-logs.sh",
     REPO_ROOT / "scripts" / "install-mac.sh",
+    REPO_ROOT / "scripts" / "home-desk.sh",
+    REPO_ROOT / "scripts" / "verify-policy.sh",
+    REPO_ROOT / "scripts" / "control-test.sh",
+    REPO_ROOT / "scripts" / "reset-fixtures.sh",
+    REPO_ROOT / "scripts" / "resolve-sandbox.sh",
+    REPO_ROOT / "scripts" / "export-public-repo.sh",
 ]
 
 SAMPLE_BASE_POLICY = """version: 1

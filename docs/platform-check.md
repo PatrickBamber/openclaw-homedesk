@@ -291,7 +291,7 @@ Warning: log buffer contains only the last 45 lines; --since results may be inco
 [1797512007.817] [sandbox] [OCSF ] [ocsf] CONFIG:DISABLED [INFO] Policy DNS IPv6 egress disabled (requested auto, route state ipv4_only)
 [1797512007.817] [sandbox] [OCSF ] [ocsf] CONFIG:READY [INFO] Policy DNS connected to isolation boundary (IPv6 egress disabled)
 [1797512007.817] [sandbox] [OCSF ] [ocsf] NET:LISTEN [INFO] 127.0.0.1:3128
-[1797512007.817] [sandbox] [WARN ] [openshell_supervisor_network::proxy] host.openshell.internal maps to a non-link-local IP; trusted-gateway SSRF exemption disabled ip=192.168.5.2
+[1797512007.817] [sandbox] [WARN ] [openshell_supervisor_network::proxy] host.openshell.internal maps to a non-link-local IP; trusted-gateway SSRF exemption disabled ip=<colima-bridge-ip>
 [1797512007.829] [sandbox] [INFO ] [openshell_supervisor] Isolation boundary agent started backend=openshell-sandbox
 [1797512007.830] [sandbox] [OCSF ] [ocsf] SSH:LISTEN [INFO]
 [1797512007.831] [sandbox] [INFO ] [openshell_supervisor] Control-mode access plane started backend=openshell-sandbox

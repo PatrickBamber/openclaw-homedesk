@@ -14,9 +14,12 @@ DOC_FILES: list[Path] = [
     REPO_ROOT / "README.md",
     REPO_ROOT / "docs" / "architecture.md",
     REPO_ROOT / "docs" / "explainer.html",
+    REPO_ROOT / "docs" / "deck.html",
+    REPO_ROOT / "docs" / "index.html",
     REPO_ROOT / "docs" / "demo-shot-list.md",
     REPO_ROOT / "docs" / "dev-post-draft.md",
     REPO_ROOT / "docs" / "openshell-survey-notes.md",
+    REPO_ROOT / "docs" / "platform-check.md",
 ]
 
 # Optional local privacy blocklist stored outside the repository so private terms
@@ -43,6 +46,24 @@ REQUIRED_README_SCRIPTS: tuple[str, ...] = (
     "run-adversarial-check.sh",
     "save-logs.sh",
     "verify-fixtures.py",
+    "home-desk.sh",
+    "install-mac.sh",
+)
+
+REQUIRED_README_PATHS: tuple[str, ...] = (
+    "docs/explainer.html",
+    "docs/deck.html",
+    "docs/architecture.md",
+    "docs/platform-check.md",
+    "hub/server.py",
+    "skill/SKILL.md",
+    "scenarios/alt-inbox",
+    "scenarios/monitor-rma",
+    "sandbox/Dockerfile",
+    "policy/policy.yaml",
+    "policy/boundary.yaml",
+    "policy/hub-provider-profile.yaml",
+    ".github/workflows/ci.yml",
 )
 
 
@@ -84,12 +105,13 @@ class _ExplainerHTMLChecker(HTMLParser):
 class TestDocsAndExplainer(unittest.TestCase):
     """Validate all T3-5 documentation and explainer deliverables."""
 
-    def test_all_six_deliverable_files_exist_and_non_empty(self) -> None:
+    def test_all_deliverable_files_exist_and_non_empty(self) -> None:
         for path in DOC_FILES:
             with self.subTest(file=str(path.relative_to(REPO_ROOT))):
                 self.assertTrue(path.is_file(), f"Missing deliverable file: {path}")
                 content = path.read_text(encoding="utf-8").strip()
-                self.assertGreater(len(content), 200, f"File unexpectedly short: {path}")
+                min_len = 80 if path.name == "index.html" else 200
+                self.assertGreater(len(content), min_len, f"File unexpectedly short: {path}")
 
     def test_zero_forbidden_business_or_employer_terms(self) -> None:
         if not FORBIDDEN_TERMS:
@@ -204,6 +226,14 @@ class TestDocsAndExplainer(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, readme)
 
+        for rel in REQUIRED_README_PATHS:
+            with self.subTest(path=rel):
+                self.assertIn(rel, readme, f"README.md missing path reference: {rel}")
+                self.assertTrue((REPO_ROOT / rel).exists(), f"README path does not exist: {rel}")
+
+        self.assertNotIn("./scripts/verify-policy.sh home-desk", readme)
+        self.assertIn("python3 -m unittest discover -s tests -v", readme)
+
     def test_supporting_docs_key_technical_facts(self) -> None:
         arch = (REPO_ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")
         for token in ("include_workdir: false", "hard_requirement", "410 Gone", "409 Conflict", "boundary.yaml"):
@@ -216,6 +246,36 @@ class TestDocsAndExplainer(unittest.TestCase):
         survey = (REPO_ROOT / "docs" / "openshell-survey-notes.md").read_text(encoding="utf-8")
         for token in ("openshell-feedback-survey-9c7dbf60", "v0.1.13", "audit", "2,000-line"):
             self.assertIn(token, survey)
+
+        self.assertNotIn("./scripts/verify-policy.sh home-desk", arch)
+        self.assertIn("./scripts/verify-policy.sh", arch)
+
+        self.assertNotIn("--tail --source sandbox", shot_list)
+        self.assertIn("--follow --source sandbox", shot_list)
+
+        index_html = (REPO_ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("./explainer.html", index_html)
+        self.assertIn("./deck.html", index_html)
+
+        deck = (REPO_ROOT / "docs" / "deck.html").read_text(encoding="utf-8")
+        self.assertIn("docs/explainer.html", deck)
+        self.assertTrue(deck.lstrip().startswith("<!DOCTYPE html>"))
+        self.assertNotIn("59/59", deck)
+
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertNotIn("59/59", readme)
+        self.assertIn("64", readme)
+        self.assertIn("skipped=1", readme)
+        self.assertNotIn("./scripts/verify-policy.sh home-desk", readme)
+
+        dev_post = (REPO_ROOT / "docs" / "dev-post-draft.md").read_text(encoding="utf-8")
+        self.assertNotIn("59/59", dev_post)
+        self.assertNotIn("./scripts/verify-policy.sh home-desk", dev_post)
+
+        ci = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        self.assertIn("python3 -m unittest discover -s tests -v", ci)
+        self.assertIn("python3 scripts/verify-fixtures.py", ci)
+        self.assertIn("python3 scripts/check-config.py", ci)
 
 
 if __name__ == "__main__":

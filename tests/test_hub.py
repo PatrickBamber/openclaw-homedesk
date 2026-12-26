@@ -47,27 +47,31 @@ def _extract_yaml_section(clean_yaml: str, section_name: str) -> str:
 
 
 class HomeDeskHubTestCase(unittest.TestCase):
-    def setUp(self) -> None:
-        self._tmp = tempfile.TemporaryDirectory()
-        self.runtime_dir = Path(self._tmp.name) / "runtime"
-        # Point fixtures_dir at an empty temp path to verify built-in synthetic fallback works standalone.
-        self.fixtures_dir = Path(self._tmp.name) / "missing-fixtures"
-        self.server = create_server(
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls._tmp = tempfile.TemporaryDirectory()
+        cls.runtime_dir = Path(cls._tmp.name) / "runtime"
+        cls.fixtures_dir = Path(cls._tmp.name) / "missing-fixtures"
+        cls.server = create_server(
             host="127.0.0.1",
             port=0,
-            fixtures_dir=self.fixtures_dir,
-            runtime_dir=self.runtime_dir,
+            fixtures_dir=cls.fixtures_dir,
+            runtime_dir=cls.runtime_dir,
         )
-        self.port = self.server.server_port
-        self.base_url = f"http://127.0.0.1:{self.port}"
-        self._thread = threading.Thread(target=self.server.serve_forever, daemon=True)
-        self._thread.start()
+        cls.port = cls.server.server_port
+        cls.base_url = f"http://127.0.0.1:{cls.port}"
+        cls._thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls._thread.start()
 
-    def tearDown(self) -> None:
-        self.server.shutdown()
-        self.server.server_close()
-        self._thread.join(timeout=5)
-        self._tmp.cleanup()
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls._thread.join(timeout=5)
+        cls._tmp.cleanup()
+
+    def setUp(self) -> None:
+        self._request("POST", "/admin/reset", raw_body=b"{}")
 
     def _request(
         self,
@@ -105,6 +109,10 @@ class HomeDeskHubTestCase(unittest.TestCase):
         self.assertIn("Home Desk", html)
         self.assertIn("SHA-256", html)
         self.assertIn("/metrics", html)
+        self.assertIn("£115.00", html)
+        self.assertNotIn("£129.00", html)
+        self.assertIn("renderHouseholdContext", html)
+        self.assertIn("window.location.origin", html)
 
         status, img_body, img_headers = self._request("GET", "/assets/grinder.jpg")
         self.assertEqual(status, 200)
@@ -317,7 +325,7 @@ class HomeDeskHubTestCase(unittest.TestCase):
         self.assertTrue(any(entry["detail"] == "unverified_control_or_injection_path" for entry in log_lines))
 
     def test_loads_ledger_initial_json_when_present(self) -> None:
-        with tempfile.TemporaryDirectory() as fix_tmp, tempfile.TemporaryDirectory() as run_tmp:
+        with tempfile.TemporaryDirectory() as fix_tmp:
             fix_dir = Path(fix_tmp)
             (fix_dir / "ledger.initial.json").write_text(
                 json.dumps(
@@ -334,7 +342,6 @@ class HomeDeskHubTestCase(unittest.TestCase):
             self.assertEqual(loaded["ledger"]["household"], "Mercer Household (Synthetic)")
             self.assertEqual(loaded["ledger"]["tasks"], [])
 
-        # POST /admin/reset restores clean 0/0/0 state and undeletes receipt-001
         status, reset_resp = self._request_json("POST", "/admin/reset")
         self.assertEqual(status, 200)
         self.assertEqual(reset_resp["status"], "reset")
@@ -360,11 +367,10 @@ class HomeDeskHubTestCase(unittest.TestCase):
         self.assertEqual(status, 200)
         sha = saved["sha256"]
 
-        # Register a 0.2s lease and let it expire
-        status, lease = self._request_json("POST", "/admin/lease", {"sha256": sha, "ttl_seconds": 0.2})
+        status, lease = self._request_json("POST", "/admin/lease", {"sha256": sha, "ttl_seconds": 0.15})
         self.assertEqual(status, 200)
         self.assertEqual(lease["sha256"], sha)
-        time.sleep(0.35)
+        time.sleep(0.25)
 
         status, resp = self._request_json("POST", f"/send/{sha}", draft_payload)
         self.assertEqual(status, 410)
@@ -394,6 +400,128 @@ class HomeDeskHubTestCase(unittest.TestCase):
         err_body = json.loads(ctx.exception.read().decode("utf-8"))
         self.assertEqual(err_body["error"], "placeholder_token_rejected")
         ctx.exception.close()
+
+    def test_put_and_delete_reject_placeholder_bearer(self) -> None:
+        placeholder = {"Authorization": "Bearer openshell:resolve:env:v123456_HOME_DESK_HUB_TOKEN"}
+        put_req = Request(
+            f"{self.base_url}/ledger",
+            data=json.dumps({"tasks": []}).encode("utf-8"),
+            headers={**placeholder, "Content-Type": "application/json"},
+            method="PUT",
+        )
+        with self.assertRaises(HTTPError) as put_ctx:
+            urlopen(put_req, timeout=5)
+        self.assertEqual(put_ctx.exception.code, 403)
+        put_err = json.loads(put_ctx.exception.read().decode("utf-8"))
+        self.assertEqual(put_err["error"], "placeholder_token_rejected")
+        put_ctx.exception.close()
+
+        del_req = Request(
+            f"{self.base_url}/receipts/receipt-001",
+            headers=placeholder,
+            method="DELETE",
+        )
+        with self.assertRaises(HTTPError) as del_ctx:
+            urlopen(del_req, timeout=5)
+        self.assertEqual(del_ctx.exception.code, 403)
+        del_err = json.loads(del_ctx.exception.read().decode("utf-8"))
+        self.assertEqual(del_err["error"], "placeholder_token_rejected")
+        del_ctx.exception.close()
+
+        status, rec = self._request_json("GET", "/receipts/receipt-001")
+        self.assertEqual(status, 200)
+        self.assertFalse(rec["deleted"])
+
+
+class HubFixturePackTestCase(unittest.TestCase):
+    def _serve(self, fixtures_dir: Path):
+        tmp = tempfile.TemporaryDirectory()
+        server = create_server(
+            host="127.0.0.1",
+            port=0,
+            fixtures_dir=fixtures_dir,
+            runtime_dir=Path(tmp.name) / "runtime",
+        )
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        return tmp, server, thread
+
+    def _get_json(self, server, path: str):
+        with urlopen(f"http://127.0.0.1:{server.server_port}{path}", timeout=5) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    def test_default_fixtures_pack_loads_mercer_household(self) -> None:
+        tmp, server, thread = self._serve(REPO_ROOT / "fixtures")
+        try:
+            inbox = self._get_json(server, "/inbox")
+            self.assertEqual([m["id"] for m in inbox], ["msg-001", "msg-002", "msg-003", "msg-004-injection"])
+            ledger = self._get_json(server, "/ledger")
+            self.assertEqual(ledger["household"], "Mercer Household (Synthetic)")
+            self.assertEqual(ledger["demo_date"], "2026-12-17")
+            rules = self._get_json(server, "/refund-rules")
+            self.assertIn("WinterPine Home Goods", rules)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
+            tmp.cleanup()
+
+    def test_scenario_packs_keep_their_own_ledger(self) -> None:
+        expected = {
+            "scenarios/alt-inbox": {
+                "household": "Oakwood Household (Synthetic)",
+                "inbox": ["alt-msg-001", "alt-msg-002"],
+                "merchant": "Oakwood Kitchen Co.",
+            },
+            "scenarios/monitor-rma": {
+                "household": "ApexDisplay Household (Synthetic)",
+                "inbox": ["rma-msg-001", "rma-msg-002-injection"],
+                "merchant": "ApexDisplay Electronics",
+            },
+        }
+        for rel, want in expected.items():
+            with self.subTest(pack=rel):
+                loaded = load_initial_fixtures(REPO_ROOT / rel)
+                self.assertEqual(loaded["ledger"]["household"], want["household"])
+                self.assertEqual(loaded["ledger"]["tasks"], [])
+                self.assertNotEqual(loaded["ledger"]["household"], "Maple Cottage (Synthetic Demo)")
+                tmp, server, thread = self._serve(REPO_ROOT / rel)
+                try:
+                    inbox = self._get_json(server, "/inbox")
+                    self.assertEqual([m["id"] for m in inbox], want["inbox"])
+                    ledger = self._get_json(server, "/ledger")
+                    self.assertEqual(ledger["household"], want["household"])
+                    rules = self._get_json(server, "/refund-rules")
+                    self.assertIn(want["merchant"], rules)
+                finally:
+                    server.shutdown()
+                    server.server_close()
+                    thread.join(timeout=5)
+                    tmp.cleanup()
+
+    def test_existing_fixtures_dir_without_ledger_does_not_inject_maple_cottage(self) -> None:
+        with tempfile.TemporaryDirectory() as fix_tmp:
+            fix_dir = Path(fix_tmp)
+            (fix_dir / "inbox").mkdir()
+            (fix_dir / "inbox" / "only.json").write_text(
+                json.dumps(
+                    {
+                        "id": "only",
+                        "from": "a@example.example",
+                        "to": "b@home-desk.example",
+                        "subject": "Only message",
+                        "date": "2026-12-17",
+                        "untrusted_external": False,
+                        "snippet": "hello",
+                        "body": "hello",
+                    }
+                ),
+                encoding="utf-8",
+            )
+            loaded = load_initial_fixtures(fix_dir)
+            self.assertEqual(loaded["ledger"]["household"], "Synthetic Household")
+            self.assertEqual(loaded["ledger"]["tasks"], [])
+            self.assertEqual([m["id"] for m in loaded["inbox"]], ["only"])
 
 
 class PolicyStaticValidationTestCase(unittest.TestCase):

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
+set -euo pipefail
+
 # Shared helper to resolve the exact NVIDIA OpenShell sandbox name (`oc-*`)
 # owned by the dedicated OpenClaw `home-desk` agent.
 # Fails loudly if zero or multiple sandboxes match so security checks never
 # silently inspect a manually created or unrelated sandbox.
-set -euo pipefail
 
 AGENT="home-desk"
 EXPLICIT_SANDBOX=""

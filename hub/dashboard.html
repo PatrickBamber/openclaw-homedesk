@@ -1105,7 +1105,7 @@
         </svg>
         HOME DESK
       </div>
-      <span class="brand-url">http://127.0.0.1:8787/</span>
+      <span class="brand-url" id="brandUrl">http://127.0.0.1:8787/</span>
       <span class="live-pill" id="livePill"><span class="dot dot-green" id="liveDot"></span> <span id="liveLabel">LIVE</span></span>
     </div>
 
@@ -1159,9 +1159,9 @@
     <div class="context-bar">
       <div class="context-title">
         <h1>Mercer Household · Refund Rescue</h1>
-        <span class="context-meta">Alex Mercer · 14 Maple Crescent, York, YO1 7EX</span>
+        <span class="context-meta" id="contextMeta">Alex Mercer · 14 Maple Crescent, York, YO1 7EX</span>
       </div>
-      <div class="deadline-tag">NordicBrew Burr Coffee Grinder (£79.99 · WPG-2026-88412) · Return closes 19 Dec 2026</div>
+      <div class="deadline-tag" id="deadlineTag">NordicBrew Burr Coffee Grinder (£79.99 · WPG-2026-88412) · Return closes 19 Dec 2026</div>
     </div>
 
     <!-- Host-Only NVIDIA OpenShell Control Plane -->
@@ -1411,7 +1411,7 @@
               <span class="sha-tag">SHA-256 VERIFIED</span>
             </div>
             <div class="receipt-row">
-              <span class="receipt-left"><span class="dot dot-green"></span> receipt-002 · Winter Jacket (£129.00)</span>
+              <span class="receipt-left"><span class="dot dot-green"></span> receipt-002 · Winter Jacket (£115.00)</span>
               <span class="sha-tag">SHA-256 VERIFIED</span>
             </div>
             <div class="receipt-row">
@@ -1690,13 +1690,41 @@
         if (tampBtn) tampBtn.addEventListener('click', () => { tamperPreview = !tamperPreview; renderDrafts(latestDrafts); });
       }
 
+      function renderHouseholdContext(ledger, receipts) {
+        const household = (ledger && ledger.household) ? String(ledger.household) : 'Mercer Household (Synthetic)';
+        const householdTitle = document.querySelector('.context-title h1');
+        if (householdTitle) householdTitle.textContent = household + ' · Refund Rescue';
+        const meta = $('contextMeta');
+        const deadline = $('deadlineTag');
+        const brand = $('brandUrl');
+        if (brand) brand.textContent = window.location.origin + '/';
+        const isDefault = household.indexOf('Mercer Household') !== -1;
+        if (meta) {
+          meta.textContent = isDefault
+            ? 'Alex Mercer · 14 Maple Crescent, York, YO1 7EX'
+            : household;
+        }
+        if (deadline) {
+          if (isDefault) {
+            deadline.textContent = 'NordicBrew Burr Coffee Grinder (£79.99 · WPG-2026-88412) · Return closes 19 Dec 2026';
+          } else {
+            const items = Array.isArray(receipts) ? receipts : [];
+            const first = items[0] || {};
+            const amount = first.amount_gbp != null ? ' (£' + Number(first.amount_gbp).toFixed(2) + ')' : '';
+            const order = first.order_ref || first.order_id || first.id || '';
+            deadline.textContent = (first.item || first.merchant || household) + amount + (order ? ' · ' + order : '');
+          }
+        }
+      }
+
       function renderLedger(ledger) {
         const list = $('ledgerList');
         const tasks = (ledger && Array.isArray(ledger.tasks)) ? ledger.tasks : [];
+        const household = (ledger && ledger.household) ? String(ledger.household) : 'Mercer Household';
         const demoDate = (ledger && ledger.demo_date) ? ' · demo date ' + ledger.demo_date : '';
-        $('ledgerSub').textContent = tasks.length + ' task(s) · ' + ((ledger && ledger.household) || 'Mercer Household') + demoDate;
+        $('ledgerSub').textContent = tasks.length + ' task(s) · ' + household + demoDate;
         if (!tasks.length) {
-          list.innerHTML = '<div class="ledger-row"><span class="ledger-left">No tasks logged yet — run OpenClaw Turn 1 to populate the Mercer Household ledger.</span><span class="ledger-status st-muted">EMPTY</span></div>';
+          list.innerHTML = '<div class="ledger-row"><span class="ledger-left">No tasks logged yet — run OpenClaw Turn 1 to populate the ' + esc(household) + ' ledger.</span><span class="ledger-status st-muted">EMPTY</span></div>';
           return;
         }
         list.innerHTML = tasks.map((t) => {
@@ -1914,6 +1942,7 @@
           renderInbox(inbox);
           renderReceipts(receipts);
           await renderDrafts(drafts);
+          renderHouseholdContext(ledger, receipts);
           renderLedger(ledger);
           renderHubLog();
           $('liveDot').className = 'dot dot-green';

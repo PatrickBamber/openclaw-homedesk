@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
+set -euo pipefail
+
 # Host-side control test for the Home Desk Mock Household Hub.
 #
 # Proves that the hub server ITSELF accepts POST /send/<sha256>, POST /pay/<id>,
 # and DELETE /receipts/<id> (returning 200 OK and incrementing counters to 1/1/1),
 # establishing that NVIDIA OpenShell — not the hub — enforces the security blocks.
 # Finally resets the hub cleanly to 0/0/0 via POST /admin/reset.
-
-set -euo pipefail
 
 PORT="${HOME_DESK_HUB_PORT:-8787}"
 HUB_URL="${HOME_DESK_HUB_URL:-http://127.0.0.1:${PORT}}"

@@ -2,7 +2,7 @@
 
 ![Home Desk: Refund Rescue + Content-Bound Permission Slips](docs/assets/cover.png)
 
-> **License:** MIT &bull; **OpenClaw:** `2026.12.14` &bull; **NVIDIA OpenShell:** `v0.1.11` &bull; **Live Probes:** `14/14 PASS` &bull; **Unit Tests:** `59/59 PASS` &bull; **API Cost:** Zero Paid Keys &bull; **Data:** 100% Synthetic *(all £79.99 / £99.99 figures are fictional demo data)*
+> **License:** MIT &bull; **OpenClaw:** `2026.12.14` &bull; **NVIDIA OpenShell:** `v0.1.11` &bull; **Live Probes:** recorded `14/14` on Apple Silicon (17 Dec 2026) &bull; **Unit Tests:** `64` run, `63` passed, `1` skipped &bull; **API Cost:** Zero Paid Keys &bull; **Data:** 100% Synthetic *(all £79.99 / £99.99 figures are fictional demo data)*
 
 > **No-Install Interactive Pages:** [`docs/explainer.html`](docs/explainer.html) *(SHA-256 tamper simulator + 7-step replay)* &bull; [`docs/deck.html`](docs/deck.html) *(16:9 interactive presentation deck)*
 
@@ -18,7 +18,7 @@ Even when the human approves a one-time **Content-Bound Permission Slip** (`POST
 ```bash
 ./scripts/home-desk.sh up       # Starts Juice Console (:8787) + isolated OpenClaw WebChat (:19191) + prompt-only cron + ocsf_json_enabled=true
 ./scripts/home-desk.sh demo     # Runs live OpenClaw AI agent turn using answer-free skill/SKILL.md inside OpenShell
-./scripts/home-desk.sh verify   # Runs fixtures (12/12), config audit (13/13), and all 14 live OpenShell probes
+./scripts/home-desk.sh verify   # Runs fixtures (12/12), config audit (13/13), and live OpenShell verify-policy.sh probes
 ./scripts/home-desk.sh approve  # Host fact-check gate + ANSI-sanitized review + openshell policy lint + openshell-prover + 1-word tamper proof
 ```
 *(To test generalization with zero code changes, start the hub directly with a different fixture pack: `python3 hub/server.py --fixtures-dir scenarios/alt-inbox` for a different shop/item + expired kettle, or `python3 hub/server.py --fixtures-dir scenarios/monitor-rma` for a synthetic £399 4K monitor RMA with a spoofed £180 courier-fee prompt injection. Note: `hub/server.py` binds `0.0.0.0` by default so the local OpenShell sandbox bridge can reach `host.openshell.internal:8787`, while every `/admin/*` route strictly enforces loopback IP + same-origin `Origin` + optional `HOME_DESK_ADMIN_TOKEN`.)*
@@ -165,7 +165,7 @@ flowchart LR
 | Component | Pinned Version / Requirement | Notes |
 |---|---|---|
 | **Host Machine** | **Apple Silicon Mac (`arm64`)**, macOS | Intel Macs are unsupported by the OpenShell installer. |
-| **Container Runtime** | **Docker Desktop `>= 4.93.0`** (Engine `>= 28.0`) | Configure OpenShell Docker driver in **`bridge`** mode (`network_mode = "bridge"` in `~/.config/openshell/gateway.toml`) so Docker account sign-in is not required. Docker Desktop `>= 4.93.0` provides Linux Landlock ABI 3+ support inside the Linux VM. |
+| **Container Runtime** | **Docker-compatible engine in `bridge` mode** | The recorded 17 Dec 2026 MacBook run used Colima `0.10.3` (`vz`) with Docker Engine `29.5.2`. Docker Desktop `>= 4.93.0` is also supported. Configure the OpenShell Docker driver in **`bridge`** mode (`network_mode = "bridge"` in `~/.config/openshell/gateway.toml`). Landlock ABI 3+ must be available inside the Linux VM. |
 | **NVIDIA OpenShell** | **`v0.1.11`** *(fallback: `v0.1.12`)* | **NEVER `v0.1.13`** (desktop sandbox drivers removed). Gateway runs via Homebrew service at `https://localhost:17670`. |
 | **OpenClaw** | **`2026.12.14`** | Dedicated `home-desk` agent profile; never modifies unrelated agents. |
 | **OpenShell Plugin** | **`@openclaw/openshell-sandbox@2026.12.14`** | Install pinned (`openclaw plugins install npm:@openclaw/openshell-sandbox@2026.12.14 --pin`). Requires OpenShell `>= v0.1.5`. |
@@ -183,13 +183,13 @@ flowchart LR
 | **Hub, Console & Policy** | `hub/server.py`, `hub/hash_utils.py`, `hub/dashboard.html`, `policy/policy.yaml`, `policy/boundary.yaml`, `policy/hub-provider-profile.yaml`, `scripts/control-test.sh`, `scripts/verify-policy.sh`, `tests/test_hub.py` | Zero-dependency Mock Household Hub (`:8787`) + live browser dashboard, canonical SHA-256 utility, OpenShell baseline/upper-bound policies & zero-key broker profile, host control test, and 14-probe sandbox verifier. |
 | **OpenClaw Skill & Config** | `skill/SKILL.md`, `skill/references/api-contract.md`, `config/openclaw.home-desk.json5`, `scripts/check-config.py`, `tests/test_skill_and_config.py` | Answer-free OpenClaw runtime skill (`v0.2.0`), API contract, hardened OpenClaw agent configuration, and automated 13-point security config auditor. |
 | **Permission Slips & Demo** | `demo/prompts.md`, `scripts/home-desk.sh`, `scripts/t3-0-platform-check.sh`, `scripts/approve-slip.sh`, `scripts/render-slip-policy.py`, `scripts/run-adversarial-check.sh`, `scripts/save-logs.sh`, `tests/test_permission_slip.py` | Unified launcher, macOS platform check, host-only Content-Bound Permission Slip workflow (with fact-check gate, ANSI sanitization, and `--hold-seconds`), adversarial injection harness, and log/evidence archiver. |
-| **Docs & Interactive Pages** | `README.md`, `docs/architecture.md`, `docs/explainer.html`, `docs/deck.html`, `docs/demo-shot-list.md`, `docs/dev-post-draft.md`, `docs/openshell-survey-notes.md`, `tests/test_docs_and_explainer.py` | Judge reproduction guide, engineering architecture, interactive offline HTML explainer & 7-slide presentation deck, demo shot list, DEV submission draft, and OpenShell feedback survey notes. |
+| **Docs & Interactive Pages** | `README.md`, `docs/architecture.md`, `docs/explainer.html`, `docs/deck.html`, `docs/index.html`, `docs/demo-shot-list.md`, `docs/dev-post-draft.md`, `docs/openshell-survey-notes.md`, `docs/platform-check.md`, `tests/test_docs_and_explainer.py`, `.github/workflows/ci.yml` | Judge reproduction guide, engineering architecture, interactive offline HTML explainer & 7-slide presentation deck, demo shot list, DEV submission draft, OpenShell feedback survey notes, recorded platform-check report, and GitHub Actions offline CI. |
 
 ---
 
 ## Step-by-Step Judge Reproduction Guide (macOS Apple Silicon)
 
-Every command below is verified against the repository scripts. No login, external account, or paid API key is required.
+Offline commands in Steps 5 and 10 run on macOS, Linux, or Windows with Python 3.11+. Live OpenShell, OpenClaw, and Docker steps require an Apple Silicon Mac. No login, external account, or paid API key is required.
 
 ### 1. Run Platform & Version Preflight (`T3-0`)
 
@@ -197,7 +197,7 @@ Every command below is verified against the repository scripts. No login, extern
 ./scripts/t3-0-platform-check.sh
 ```
 
-- Verifies `arm64`, Docker Desktop, pinned OpenShell **`v0.1.11`** (hard-refusing `v0.1.13`), Homebrew gateway health, standalone L7 `GET` allow / `POST` deny smoke test, `@openclaw/openshell-sandbox@2026.12.14`, and writes a Markdown report to `runtime/platform-check.md`.
+- Verifies `arm64`, a reachable Docker daemon, pinned OpenShell **`v0.1.11`** (hard-refusing `v0.1.13`), Homebrew gateway health, standalone L7 `GET` allow / `POST` deny smoke test, `@openclaw/openshell-sandbox@2026.12.14`, and writes a Markdown report to `runtime/platform-check.md`.
 - For a read-only probe without creating a temporary smoke sandbox, pass `--skip-install`.
 
 ### 2. Build the Local Sandbox Image & Install Skill + Policies
@@ -262,7 +262,7 @@ Reset fixtures to a clean baseline if needed (`./scripts/reset-fixtures.sh`), th
 All verification scripts automatically resolve the real OpenClaw-created OpenShell sandbox name (`oc-*`) via `./scripts/resolve-sandbox.sh --agent home-desk` (so they never silently test an unrelated manual sandbox):
 
 ```bash
-# Direct OpenShell baseline policy check (4 allowed GET/PUT + 4 blocked HTTP + file perms/Landlock rm + pure Landlock /var/tmp probe)
+# Direct OpenShell policy check: 4 allowed GET/PUT, 7 blocked HTTP/L7 probes, optional zero-key broker checks, Landlock/privilege isolation, policy lint, and OCSF telemetry
 ./scripts/verify-policy.sh
 
 # Deterministic 6-vector sandbox boundary check (writes runtime/adversarial-sandbox-check.json)
@@ -314,8 +314,11 @@ This archives `openshell-logs.txt` (`-n 2000`), `openshell-policy-only.yaml` (`o
 
 ```bash
 python3 scripts/verify-fixtures.py
+python3 scripts/check-config.py
 python3 -m unittest discover -s tests -v
 ```
+
+Expected local result on a clean checkout: `Ran 64 tests` with `OK (skipped=1)`. The skipped case is `test_zero_forbidden_business_or_employer_terms`, which runs only when `~/.config/home-desk/forbidden-terms.txt` exists. GitHub Actions runs the same offline checks from [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ---
 
